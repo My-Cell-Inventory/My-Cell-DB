@@ -7,14 +7,23 @@ Base PostgreSQL del inventario MY CELL. El repositorio arranca con una arquitect
 Con Docker Desktop iniciado, abre PowerShell en la raíz del repositorio.
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Abre `.env` y sustituye la contraseña de ejemplo por un valor local. Después ejecuta:
+Abre `.env` y sustituye la contraseña de ejemplo por un valor local. Luego inicia PostgreSQL, valida el changelog y aplica las migraciones.
 
 ```powershell
-docker compose up -d
-docker compose run --rm --build liquibase validate
+docker compose -p my-cell-db up -d --wait postgres
+docker compose -p my-cell-db --profile tooling run --rm --build liquibase validate
+docker compose -p my-cell-db --profile tooling run --rm liquibase update
+```
+
+### Reiniciar la base local desde cero
+
+El siguiente comando **borra el volumen de PostgreSQL y todos sus datos locales**. Úsalo cuando quieras reconstruir la base desde cero. Después, repite los tres comandos de arranque.
+
+```powershell
+docker compose -p my-cell-db down --volumes --remove-orphans
 ```
 
 Abre pgAdmin instalado en Windows. En **Register → Server**, usa estos valores.
@@ -44,7 +53,22 @@ PostgreSQL escucha en el puerto 5432 dentro de Docker. Si el puerto 5439 ya est�
 | `scripts/` | Scripts de soporte. |
 | `tests/` | Pruebas de esquema, restricciones, migraciones y datos de prueba. |
 
-El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Cuando existan changesets, ejecuta `docker compose run --rm liquibase update` para aplicarlos.
+El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Aplica los changesets con el comando de arranque indicado arriba.
+
+## Esquemas del MER
+
+| Módulo | Esquema | Datos del dominio |
+| --- | --- | --- |
+| RF-1 | `identity` | Usuarios, roles, permisos y sesiones. |
+| RF-2 | `stores` | Locales y vendedores. |
+| RF-3 | `catalog` | Productos, categorías, precios e historial de precios. |
+| RF-4 | `inventory` | Entradas de mercancía, existencias y movimientos. |
+| RF-5 | `sales` | Ventas, medios de pago, movimientos y cierres de caja. |
+| RF-6 | `after_sales` | Cambios y garantías. |
+| RF-7 | `stock_control` | Dañados, faltantes y conteos físicos. |
+| RF-9 | `audit` | Notificaciones, configuración de correo y bitácora. |
+
+RF-8 consulta datos de los módulos operativos y no tiene un paquete de entidades propio en el MER. Crea las tablas de cada HU en su esquema y califica las referencias entre esquemas, por ejemplo `stores.store`. Para columnas UUID que requieran generación automática, el changeset de extensiones habilita `public.uuid_generate_v4()`. Liquibase aplica la extensión antes de crear los ocho esquemas.
 
 ## Ramas
 

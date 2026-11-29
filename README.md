@@ -10,25 +10,25 @@ Con Docker Desktop iniciado, abre PowerShell en la raíz del repositorio.
 Copy-Item .env.example .env
 ```
 
-Abre `.env` y sustituye las dos contraseñas de ejemplo por valores locales. Después ejecuta:
+Abre `.env` y sustituye la contraseña de ejemplo por un valor local. Después ejecuta:
 
 ```powershell
 docker compose up -d
 docker compose run --rm --build liquibase validate
 ```
 
-Abre pgAdmin en http://localhost:5050 y usa `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD`. En **Register → Server**, usa estos valores.
+Abre pgAdmin instalado en Windows. En **Register → Server**, usa estos valores.
 
 | Campo | Valor |
 | --- | --- |
 | Name | MY CELL local |
-| Host name/address | `postgres` |
-| Port | `5432` |
+| Host name/address | `localhost` |
+| Port | `POSTGRES_PORT` (por defecto, `5432`) |
 | Maintenance database | `POSTGRES_DB` |
 | Username | `POSTGRES_USER` |
 | Password | `POSTGRES_PASSWORD` |
 
-Para conectarte desde una herramienta instalada en Windows, usa `localhost` y el valor de `POSTGRES_PORT`. Docker persiste los datos de PostgreSQL y pgAdmin en volúmenes. La imagen de Liquibase instala el driver JDBC de PostgreSQL durante la compilación.
+Si el puerto 5432 ya está ocupado, cambia `POSTGRES_PORT` en `.env` y usa ese valor en pgAdmin. Docker guarda los datos de PostgreSQL en un volumen. La imagen de Liquibase instala el driver JDBC de PostgreSQL durante la compilación.
 
 ## Carpetas
 

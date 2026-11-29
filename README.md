@@ -70,6 +70,10 @@ El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra 
 
 RF-8 consulta datos de los módulos operativos y no tiene un paquete de entidades propio en el MER. Crea las tablas de cada HU en su esquema y califica las referencias entre esquemas, por ejemplo `stores.store`. Para columnas UUID que requieran generación automática, el changeset de extensiones habilita `public.uuid_generate_v4()`. Liquibase aplica la extensión antes de crear los ocho esquemas.
 
+## Historias de base de datos
+
+- [HU-DB-002 · Roles, permisos y módulos](tests/constraints/hu-db-002.md)
+
 ## Ramas
 
 Crea cada rama de trabajo desde `develop`. Integra las historias mediante PR hacia `develop` y promueve los cambios a `qa` y después a `main`.

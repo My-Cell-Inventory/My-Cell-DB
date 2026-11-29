@@ -1,0 +1,6 @@
+# Para ejecutar Liquibase fuera de Docker desde la raíz del repositorio.
+changelogFile=changelog-master.yaml
+url=jdbc:postgresql://localhost:5439/mycell
+username=mycell_admin
+# Configura LIQUIBASE_COMMAND_PASSWORD en tu entorno local.
+# Si tu instalación carece del driver, indica classpath con la ruta al JAR local.

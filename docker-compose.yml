@@ -1,0 +1,49 @@
+name: my-cell-db
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mycell}
+      POSTGRES_USER: ${POSTGRES_USER:-mycell_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5439}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  pgadmin:
+    image: dpage/pgadmin4:9.10
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@mycell.co}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Configura PGADMIN_DEFAULT_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  liquibase:
+    build: ./docker/liquibase
+    profiles: [tooling]
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace:ro
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mycell}
+      LIQUIBASE_COMMAND_USERNAME: ${POSTGRES_USER:-mycell_admin}
+      LIQUIBASE_COMMAND_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["liquibase", "--search-path=/workspace", "--classpath=/liquibase/liquibase_libs/postgresql-42.7.8.jar", "--changelog-file=changelog-master.yaml"]
+
+volumes:
+  postgres_data:
+  pgadmin_data:

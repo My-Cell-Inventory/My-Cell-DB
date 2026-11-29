@@ -23,12 +23,12 @@ Abre pgAdmin instalado en Windows. En **Register → Server**, usa estos valores
 | --- | --- |
 | Name | MY CELL local |
 | Host name/address | `localhost` |
-| Port | `POSTGRES_PORT` (por defecto, `5432`) |
+| Port | `POSTGRES_PORT` (por defecto, `5439`) |
 | Maintenance database | `POSTGRES_DB` |
 | Username | `POSTGRES_USER` |
 | Password | `POSTGRES_PASSWORD` |
 
-Si el puerto 5432 ya está ocupado, cambia `POSTGRES_PORT` en `.env` y usa ese valor en pgAdmin. Docker guarda los datos de PostgreSQL en un volumen. La imagen de Liquibase instala el driver JDBC de PostgreSQL durante la compilación.
+PostgreSQL escucha en el puerto 5432 dentro de Docker. Si el puerto 5439 ya está ocupado en Windows, cambia `POSTGRES_PORT` en `.env` y usa ese valor en pgAdmin. Docker guarda los datos de PostgreSQL en un volumen. La imagen de Liquibase instala el driver JDBC de PostgreSQL durante la compilación.
 
 ## Carpetas
 

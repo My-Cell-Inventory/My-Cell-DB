@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: dba86974-fe37-45d8-890b-92e72ab88859
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,tables,hu-db-001"
+      comment: "Creates the identity tables for users and sessions."
+      changes:
+        - sqlFile:
+            path: 001_create_users_and_sessions.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/001_create_users_and_sessions.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

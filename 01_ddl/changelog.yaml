@@ -5,3 +5,6 @@ databaseChangeLog:
   - include:
       file: 01_schemas/0000changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: 03_tables/hu-db-001.yaml
+      relativeToChangelogFile: true

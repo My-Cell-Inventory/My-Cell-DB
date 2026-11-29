@@ -44,7 +44,22 @@ PostgreSQL escucha en el puerto 5432 dentro de Docker. Si el puerto 5439 ya est�
 | `scripts/` | Scripts de soporte. |
 | `tests/` | Pruebas de esquema, restricciones, migraciones y datos de prueba. |
 
-El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Cuando existan changesets, ejecuta `docker compose run --rm liquibase update` para aplicarlos.
+El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Para aplicar los changesets, ejecuta `docker compose run --rm liquibase update` para aplicarlos.
+
+## Esquemas del MER
+
+| Módulo | Esquema | Datos del dominio |
+| --- | --- | --- |
+| RF-1 | `identity` | Usuarios, roles, permisos y sesiones. |
+| RF-2 | `stores` | Locales y vendedores. |
+| RF-3 | `catalog` | Productos, categorías, precios e historial de precios. |
+| RF-4 | `inventory` | Entradas de mercancía, existencias y movimientos. |
+| RF-5 | `sales` | Ventas, medios de pago, movimientos y cierres de caja. |
+| RF-6 | `after_sales` | Cambios y garantías. |
+| RF-7 | `stock_control` | Dañados, faltantes y conteos físicos. |
+| RF-9 | `audit` | Notificaciones, configuración de correo y bitácora. |
+
+RF-8 consulta datos de los módulos operativos y no tiene un paquete de entidades propio en el MER. Crea las tablas de cada HU en su esquema y califica las referencias entre esquemas, por ejemplo `stores.store`. Para columnas UUID que requieran generación automática, el changeset de extensiones habilita `public.uuid_generate_v4()`. Liquibase aplica la extensión antes de crear los ocho esquemas.
 
 ## Ramas
 

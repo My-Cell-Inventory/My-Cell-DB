@@ -1,1 +1,7 @@
-databaseChangeLog: []
+databaseChangeLog:
+  - include:
+      file: 00_extensions/0000changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 01_schemas/0000changelog.yaml
+      relativeToChangelogFile: true

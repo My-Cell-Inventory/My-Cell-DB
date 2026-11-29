@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-domain-schemas
+      author: mycell
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: CREATE SCHEMA identity
+        - sql:
+            sql: CREATE SCHEMA stores
+        - sql:
+            sql: CREATE SCHEMA catalog
+        - sql:
+            sql: CREATE SCHEMA inventory
+        - sql:
+            sql: CREATE SCHEMA sales
+        - sql:
+            sql: CREATE SCHEMA after_sales
+        - sql:
+            sql: CREATE SCHEMA stock_control
+        - sql:
+            sql: CREATE SCHEMA audit
+      rollback:
+        - sql:
+            sql: DROP SCHEMA audit RESTRICT
+        - sql:
+            sql: DROP SCHEMA stock_control RESTRICT
+        - sql:
+            sql: DROP SCHEMA after_sales RESTRICT
+        - sql:
+            sql: DROP SCHEMA sales RESTRICT
+        - sql:
+            sql: DROP SCHEMA inventory RESTRICT
+        - sql:
+            sql: DROP SCHEMA catalog RESTRICT
+        - sql:
+            sql: DROP SCHEMA stores RESTRICT
+        - sql:
+            sql: DROP SCHEMA identity RESTRICT

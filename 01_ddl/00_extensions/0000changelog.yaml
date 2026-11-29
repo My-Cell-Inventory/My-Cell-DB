@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: enable-uuid-ossp
+      author: mycell
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: CREATE EXTENSION "uuid-ossp" WITH SCHEMA public
+      rollback:
+        - sql:
+            sql: DROP EXTENSION "uuid-ossp" RESTRICT

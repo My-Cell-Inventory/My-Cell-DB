@@ -7,14 +7,23 @@ Base PostgreSQL del inventario MY CELL. El repositorio arranca con una arquitect
 Con Docker Desktop iniciado, abre PowerShell en la raíz del repositorio.
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Abre `.env` y sustituye la contraseña de ejemplo por un valor local. Después ejecuta:
+Abre `.env` y sustituye la contraseña de ejemplo por un valor local. Luego inicia PostgreSQL, valida el changelog y aplica las migraciones.
 
 ```powershell
-docker compose up -d
-docker compose run --rm --build liquibase validate
+docker compose -p my-cell-db up -d --wait postgres
+docker compose -p my-cell-db --profile tooling run --rm --build liquibase validate
+docker compose -p my-cell-db --profile tooling run --rm liquibase update
+```
+
+### Reiniciar la base local desde cero
+
+El siguiente comando **borra el volumen de PostgreSQL y todos sus datos locales**. Úsalo cuando quieras reconstruir la base desde cero. Después, repite los tres comandos de arranque.
+
+```powershell
+docker compose -p my-cell-db down --volumes --remove-orphans
 ```
 
 Abre pgAdmin instalado en Windows. En **Register → Server**, usa estos valores.
@@ -44,7 +53,7 @@ PostgreSQL escucha en el puerto 5432 dentro de Docker. Si el puerto 5439 ya est�
 | `scripts/` | Scripts de soporte. |
 | `tests/` | Pruebas de esquema, restricciones, migraciones y datos de prueba. |
 
-El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Para aplicar los changesets, ejecuta `docker compose run --rm liquibase update` para aplicarlos.
+El changelog maestro incluye los índices DDL, DML, DCL y migraciones. Registra cada changeset de una HU en su índice, en orden de dependencias. Usa `04_tcl/` y `05_rollbacks/` para intervenciones documentadas. Aplica los changesets con el comando de arranque indicado arriba.
 
 ## Esquemas del MER
 

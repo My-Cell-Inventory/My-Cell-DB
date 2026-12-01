@@ -1,4 +1,4 @@
-ALTER TABLE identity.users ADD COLUMN manager_store_id BIGINT;
+ALTER TABLE identity.users ADD COLUMN manager_store_id BIGINT; -- usuario
 
 UPDATE identity.users AS u
 SET manager_store_id = u.store_id

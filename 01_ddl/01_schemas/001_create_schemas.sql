@@ -1,8 +1,8 @@
-CREATE SCHEMA IF NOT EXISTS identity;
-CREATE SCHEMA IF NOT EXISTS stores;
-CREATE SCHEMA IF NOT EXISTS catalog;
-CREATE SCHEMA IF NOT EXISTS inventory;
-CREATE SCHEMA IF NOT EXISTS sales;
-CREATE SCHEMA IF NOT EXISTS after_sales;
-CREATE SCHEMA IF NOT EXISTS stock_control;
-CREATE SCHEMA IF NOT EXISTS audit;
+CREATE SCHEMA IF NOT EXISTS identity; -- identidad
+CREATE SCHEMA IF NOT EXISTS stores; -- locales
+CREATE SCHEMA IF NOT EXISTS catalog; -- catálogo
+CREATE SCHEMA IF NOT EXISTS inventory; -- inventario
+CREATE SCHEMA IF NOT EXISTS sales; -- ventas y caja
+CREATE SCHEMA IF NOT EXISTS after_sales; -- posventa
+CREATE SCHEMA IF NOT EXISTS stock_control; -- control de existencias
+CREATE SCHEMA IF NOT EXISTS audit; -- auditoría

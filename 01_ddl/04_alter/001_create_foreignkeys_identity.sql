@@ -8,3 +8,9 @@ ALTER TABLE identity.user_roles ADD CONSTRAINT user_roles_role_id_fkey FOREIGN K
 ALTER TABLE identity.user_modules ADD CONSTRAINT user_modules_user_id_fkey FOREIGN KEY (user_id) REFERENCES identity.users (user_id);
 ALTER TABLE identity.user_modules ADD CONSTRAINT user_modules_module_id_fkey FOREIGN KEY (module_id) REFERENCES identity.modules (module_id);
 ALTER TABLE identity.user_modules ADD CONSTRAINT user_modules_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES identity.users (user_id);
+
+ALTER TABLE identity.notice_acceptances
+    ADD CONSTRAINT notice_acceptances_registered_user_id_fkey
+        FOREIGN KEY (registered_user_id) REFERENCES identity.users (user_id),
+    ADD CONSTRAINT notice_acceptances_registered_by_user_id_fkey
+        FOREIGN KEY (registered_by_user_id) REFERENCES identity.users (user_id);

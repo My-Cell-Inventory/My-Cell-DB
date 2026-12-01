@@ -16,3 +16,19 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
             splitStatements: false
+  - changeSet:
+      id: 685d8e4f-063e-4221-bdd7-ef7cee6e9212
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-010"
+      changes:
+        - sqlFile:
+            path: 003_create_functions_catalog.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/07_functions/003_create_functions_catalog.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

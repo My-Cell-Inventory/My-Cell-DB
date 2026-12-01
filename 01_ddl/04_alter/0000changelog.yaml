@@ -61,3 +61,18 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
             splitStatements: false
+  - changeSet:
+      id: bdfa2310-b552-4b17-8631-d041998632f0
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-010"
+      changes:
+        - sqlFile:
+            path: 003_create_foreignkeys_catalog.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/003_create_foreignkeys_catalog.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

@@ -45,3 +45,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/002_create_stores_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: bc9fc349-c470-4a9e-9f8d-c53ef15d1db4
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-010"
+      changes:
+        - sqlFile:
+            path: 003_create_catalog_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/003_create_catalog_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

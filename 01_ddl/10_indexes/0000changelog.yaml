@@ -29,3 +29,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/10_indexes/001_07_create_identity_manager_indexes.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: e5ba6807-0d93-4546-9c91-f48d0cb82acd
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,indexes,hu-db-009"
+      changes:
+        - sqlFile:
+            path: 002_create_indexes_stores.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/002_create_indexes_stores.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

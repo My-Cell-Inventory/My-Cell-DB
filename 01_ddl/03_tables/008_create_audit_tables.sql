@@ -24,3 +24,20 @@ CREATE TABLE audit.audit_log (
     deleted_by VARCHAR(100),
     deleted_at TIMESTAMPTZ
 );
+
+CREATE TABLE audit.smtp_configuration (
+    configuration_id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (configuration_id = 1),
+    recipient_email VARCHAR(120) NOT NULL,
+    smtp_host VARCHAR(120) NOT NULL,
+    smtp_port INTEGER NOT NULL CHECK (smtp_port BETWEEN 1 AND 65535),
+    smtp_username VARCHAR(120) NOT NULL,
+    smtp_password_encrypted TEXT NOT NULL,
+    use_tls BOOLEAN NOT NULL,
+    updated_by_user_id BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by VARCHAR(100),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_by VARCHAR(100),
+    deleted_by VARCHAR(100),
+    deleted_at TIMESTAMPTZ
+);

@@ -4,3 +4,7 @@ ALTER TABLE audit.audit_log
         REFERENCES audit.action_types (action_type_id);
 
 -- Add the store_id foreign key when HU-DB-006 creates the stores table.
+
+ALTER TABLE audit.smtp_configuration
+    ADD CONSTRAINT smtp_configuration_updated_by_user_id_fkey FOREIGN KEY (updated_by_user_id)
+        REFERENCES identity.users (user_id);

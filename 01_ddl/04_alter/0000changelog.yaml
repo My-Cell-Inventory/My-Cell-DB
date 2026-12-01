@@ -29,3 +29,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/008_create_foreignkeys_audit.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 44f996ff-1b23-43c3-8268-cfcf63ff9e67
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,foreignkeys,hu-db-004"
+      changes:
+        - sqlFile:
+            path: 001_01_create_foreignkeys_identity_notice_acceptances.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/001_01_create_foreignkeys_identity_notice_acceptances.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

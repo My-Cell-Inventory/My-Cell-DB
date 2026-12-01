@@ -30,3 +30,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/008_create_audit_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: f9bb3d24-c849-4509-8a2a-61dcfe832b93
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,tables,hu-db-004"
+      changes:
+        - sqlFile:
+            path: 001_01_create_identity_notice_acceptances.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/001_01_create_identity_notice_acceptances.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

@@ -57,7 +57,7 @@ jobs:
       - name: Run PostgreSQL contract tests
         shell: bash
         run: |
-          for test_file in tests/constraints/hu-db-*.sql; do
+          for test_file in tests/{constraints,schema}/hu-db-*.sql; do
             echo "Running $test_file"
             docker compose exec -T postgres psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
               -v ON_ERROR_STOP=1 < "$test_file"

@@ -14,3 +14,7 @@ ALTER TABLE identity.notice_acceptances
         FOREIGN KEY (registered_user_id) REFERENCES identity.users (user_id),
     ADD CONSTRAINT notice_acceptances_registered_by_user_id_fkey
         FOREIGN KEY (registered_by_user_id) REFERENCES identity.users (user_id);
+
+ALTER TABLE identity.verification_codes
+    ADD CONSTRAINT verification_codes_user_id_fkey FOREIGN KEY (user_id)
+        REFERENCES identity.users (user_id);

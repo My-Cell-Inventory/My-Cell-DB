@@ -1,3 +1,5 @@
+DROP TABLE identity.verification_codes RESTRICT;
+
 DROP TABLE identity.notice_acceptances RESTRICT;
 
 DROP TABLE identity.user_modules RESTRICT;

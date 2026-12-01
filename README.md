@@ -74,6 +74,10 @@ RF-8 consulta datos de los módulos operativos y no tiene un paquete de entidade
 
 - [HU-DB-002 · Roles, permisos y módulos](tests/constraints/hu-db-002.md)
 
+## GitHub Actions
+
+El workflow **Database CI** valida Liquibase en PostgreSQL 16, aplica y revierte las migraciones, comprueba una segunda ejecución sin cambios y ejecuta las pruebas de contrato SQL. Se ejecuta en los pull requests hacia develop, qa y main y en los pushes configurados en el workflow. Revisa el resultado en la pestaña **Actions** o en **Checks** del pull request.
+
 ## Ramas
 
 Crea cada rama de trabajo desde `develop`. Integra las historias mediante PR hacia `develop` y promueve los cambios a `qa` y después a `main`.

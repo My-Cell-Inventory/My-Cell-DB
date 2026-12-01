@@ -6,6 +6,7 @@ DECLARE
     actor_id BIGINT;
     action_id SMALLINT;
     entry_id BIGINT;
+    fixture_store_id BIGINT;
     violated_constraint TEXT;
 BEGIN
     SELECT action_type_id INTO STRICT action_id
@@ -30,10 +31,11 @@ BEGIN
         RAISE EXCEPTION 'Expected audit entry with actor, action, timestamp and detail.';
     END IF;
 
+    INSERT INTO stores.stores (name) VALUES ('HU-003 Store Fixture') RETURNING store_id INTO fixture_store_id;
     INSERT INTO audit.audit_log (user_id, store_id, action_type_id, detail)
-    VALUES (actor_id, 42, action_id, 'Store context fixture');
+    VALUES (actor_id, fixture_store_id, action_id, 'Store context fixture');
     IF NOT EXISTS (
-        SELECT 1 FROM audit.audit_log WHERE user_id = actor_id AND store_id = 42
+        SELECT 1 FROM audit.audit_log WHERE user_id = actor_id AND store_id = fixture_store_id
           AND detail = 'Store context fixture'
     ) THEN
         RAISE EXCEPTION 'Expected optional store context.';

@@ -12,6 +12,9 @@ databaseChangeLog:
       file: 04_alter/0000changelog.yaml
       relativeToChangelogFile: true
   - include:
+      file: 05_views/0000changelog.yaml
+      relativeToChangelogFile: true
+  - include:
       file: 07_functions/0000changelog.yaml
       relativeToChangelogFile: true
   - include:

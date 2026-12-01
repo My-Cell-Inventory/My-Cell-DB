@@ -1,3 +1,7 @@
+ALTER TABLE identity.notice_acceptances
+    DROP CONSTRAINT notice_acceptances_registered_by_user_id_fkey,
+    DROP CONSTRAINT notice_acceptances_registered_user_id_fkey;
+
 ALTER TABLE identity.user_modules DROP CONSTRAINT user_modules_granted_by_fkey;
 ALTER TABLE identity.user_modules DROP CONSTRAINT user_modules_module_id_fkey;
 ALTER TABLE identity.user_modules DROP CONSTRAINT user_modules_user_id_fkey;

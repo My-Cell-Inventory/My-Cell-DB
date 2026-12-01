@@ -1,3 +1,5 @@
+DROP TABLE identity.notice_acceptances RESTRICT;
+
 DROP TABLE identity.user_modules RESTRICT;
 DROP TABLE identity.user_roles RESTRICT;
 DROP TABLE identity.role_permissions RESTRICT;

@@ -6,6 +6,7 @@ DECLARE
     principal_id BIGINT;
     secondary_id BIGINT;
     manager_id BIGINT;
+    fixture_store_id BIGINT;
     owner_role SMALLINT;
     manager_role SMALLINT;
     catalog_module SMALLINT;
@@ -27,6 +28,8 @@ BEGIN
     INSERT INTO identity.users (document_number, first_names, last_names, email, password_hash)
     VALUES ('test-hu002-m', 'Test', 'Manager', 'hu002-m@example.test', 'fixture-only')
     RETURNING user_id INTO manager_id;
+    INSERT INTO stores.stores (name) VALUES ('HU-002 Manager Store') RETURNING store_id INTO fixture_store_id;
+    UPDATE identity.users SET store_id = fixture_store_id WHERE user_id = manager_id;
 
     INSERT INTO identity.user_roles (user_id, role_id, is_principal) VALUES
         (principal_id, owner_role, TRUE),

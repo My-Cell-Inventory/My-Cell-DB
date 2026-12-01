@@ -44,3 +44,20 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/002_create_foreignkeys_stores.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 0e62d11d-c826-49c5-9488-d6923dea8e11
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,alter,hu-db-007"
+      changes:
+        - sqlFile:
+            path: 001_07_add_identity_manager_slot.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/001_07_add_identity_manager_slot.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false

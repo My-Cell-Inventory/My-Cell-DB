@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: cab51610-dbc5-45b7-896c-76e7657000b8
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,identity"
+      changes:
+        - sqlFile:
+            path: 001_create_foreignkeys_identity.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/001_create_foreignkeys_identity.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

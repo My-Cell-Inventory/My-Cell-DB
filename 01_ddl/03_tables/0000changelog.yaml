@@ -4,8 +4,7 @@ databaseChangeLog:
       author: mycell
       logicalFilePath: 01_ddl/03_tables/hu-db-001.yaml
       dbms: postgresql
-      labels: "ddl,tables,hu-db-001"
-      comment: "Creates the identity tables for users and sessions."
+      labels: "ddl,identity"
       changes:
         - sqlFile:
             path: 001_create_identity_tables.sql

@@ -63,6 +63,9 @@ jobs:
               -v ON_ERROR_STOP=1 < "$test_file"
           done
 
+      - name: Test concurrent manager registration
+        run: bash tests/concurrency/hu-db-007.sh
+
       - name: Clean up temporary database
         if: always()
         run: docker compose down --volumes --remove-orphans

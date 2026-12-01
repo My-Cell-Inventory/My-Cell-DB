@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: a73c6c87-e799-47b6-90c8-a95ab7c41ec5
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,identity"
+      changes:
+        - sqlFile:
+            path: 001_create_indexes_identity.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/001_create_indexes_identity.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

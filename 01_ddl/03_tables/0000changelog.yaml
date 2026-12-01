@@ -4,8 +4,7 @@ databaseChangeLog:
       author: mycell
       logicalFilePath: 01_ddl/03_tables/hu-db-001.yaml
       dbms: postgresql
-      labels: "ddl,tables,hu-db-001"
-      comment: "Creates the identity tables for users and sessions."
+      labels: "ddl,identity"
       changes:
         - sqlFile:
             path: 001_create_identity_tables.sql
@@ -16,20 +15,3 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/001_create_identity_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
-  - changeSet:
-      id: 3e3489ab-af6e-4849-8ddf-81a60cdf1bec
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,tables,hu-db-002"
-      changes:
-        - sqlFile:
-            path: 002_create_identity_tables.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/03_tables/002_create_identity_tables.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false

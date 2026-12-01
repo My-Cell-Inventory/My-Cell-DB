@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 463d4db6-0ef3-4a79-a82b-d75a9d822c58
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,identity"
+      changes:
+        - sqlFile:
+            path: 001_create_trigger_identity.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/09_triggers/001_create_trigger_identity.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false

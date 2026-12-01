@@ -1,10 +1,14 @@
 # HU-DB-002 · Roles, permisos y módulos
 
-La rama `hu-02-develop` parte de `develop` con HU-DB-001 integrada. El SQL de `identity` se agrega como una migración numerada nueva y se registra en `01_ddl/03_tables/0000changelog.yaml`. Los catálogos y las asignaciones iniciales se registran en `02_dml/00_inserts/0000changelog.yaml`. Ambos changesets tienen UUID propio y rollback separado.
+La rama `hu-02-develop` parte de `develop` con HU-DB-001 integrada. Las ocho tablas de `identity` se agrupan en `03_tables/001_create_identity_tables.sql`. Sus claves foráneas, función de permisos, disparadores e índice tienen SQL y rollback propios en `04_alter`, `07_functions`, `09_triggers` y `10_indexes`. Cada carpeta usa `0000changelog.yaml`. Los catálogos y las asignaciones iniciales se registran en `02_dml/00_inserts/0000changelog.yaml`. Cada changeset tiene UUID propio y rollback separado.
 
 - `owner` y `manager` son los dos roles. `user_roles.is_principal` distingue al Dueño Principal. PostgreSQL impide duplicar el rol de una cuenta, asignar un segundo Principal y desactivar al Principal.
 - Se cargan los módulos RF-1 a RF-9 y permisos de operación. `identity.has_permission` comprueba el rol, el módulo otorgado al Dueño secundario y las bajas lógicas. RF-4 requiere una asignación explícita para un Dueño secundario. La función comprueba permisos por módulo. El filtro por local se incorpora cuando exista el modelo de locales.
 - Todas las tablas de negocio incorporadas hasta HU-02 tienen `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_by` y `deleted_at`. Los campos de actualización y baja los llena la operación que modifica la fila. En `identity.users`, `created_by_user_id` conserva la referencia de HU-01 y `created_by` identifica al actor como texto. `user_modules.granted_by` conserva el vínculo con el usuario que otorgó el módulo.
+
+## Historial de migración
+
+La consolidación cambia el contenido del changeset de tablas de HU-01. Una base que ya lo ejecutó conserva el checksum anterior y Liquibase detiene la actualización. La estructura consolidada se aplica directamente a una base nueva. Para conservar datos de una instalación anterior, prepara una migración de transición antes de actualizar.
 
 ## Aprovisionar al Dueño Principal
 

@@ -1,0 +1,1 @@
+DROP FUNCTION identity.has_permission(BIGINT, VARCHAR) RESTRICT;

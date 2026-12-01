@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: e9b2bbe3-f21b-42c6-9e46-043b855e6a92
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,views,hu-db-006"
+      changes:
+        - sqlFile:
+            path: 002_create_views_stores.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/002_create_views_stores.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

@@ -76,18 +76,3 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/003_create_foreignkeys_catalog.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
-  - changeSet:
-      id: 35171aef-9f42-46c1-af85-80d044c21021
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,catalog,hu-db-011"
-      changes:
-        - sqlFile:
-            path: 003_011_create_foreignkeys_catalog_pricing.sql
-            relativeToChangelogFile: true
-            stripComments: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/04_alter/003_011_create_foreignkeys_catalog_pricing.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false

@@ -2,6 +2,8 @@ databaseChangeLog:
   - changeSet:
       id: 293feae1-91ed-4d18-8f55-b8c815e41332
       author: mycell
+      # Accept the checksum recorded before the Spanish SQL comments were added.
+      validCheckSum: '9:5f09bbbf5c1e48287470ff4317c9d8fc'
       dbms: postgresql
       labels: "ddl,schemas"
       comment: "Creates the eight My Cell domain schemas."

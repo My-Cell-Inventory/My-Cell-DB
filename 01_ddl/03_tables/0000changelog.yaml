@@ -60,3 +60,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/003_create_catalog_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 8757bf3d-5184-4d71-8dde-cb6706704a43
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-011"
+      changes:
+        - sqlFile:
+            path: 003_011_create_catalog_pricing_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/003_011_create_catalog_pricing_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

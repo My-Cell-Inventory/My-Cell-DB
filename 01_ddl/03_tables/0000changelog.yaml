@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: dba86974-fe37-45d8-890b-92e72ab88859
+      author: mycell
+      logicalFilePath: 01_ddl/03_tables/hu-db-001.yaml
+      dbms: postgresql
+      labels: "ddl,identity"
+      changes:
+        - sqlFile:
+            path: 001_create_identity_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/001_create_identity_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: 280a7648-015a-430f-b57d-b39e8c7531ad
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,tables,hu-db-003"
+      changes:
+        - sqlFile:
+            path: 008_create_audit_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/008_create_audit_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: ab8290b0-4102-4680-a16d-7622bb4af63f
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,tables,hu-db-006"
+      changes:
+        - sqlFile:
+            path: 002_create_stores_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/002_create_stores_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: bc9fc349-c470-4a9e-9f8d-c53ef15d1db4
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-010"
+      changes:
+        - sqlFile:
+            path: 003_create_catalog_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/003_create_catalog_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

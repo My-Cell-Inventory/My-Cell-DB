@@ -1,0 +1,1 @@
+DROP INDEX catalog.products_normalized_name_key;

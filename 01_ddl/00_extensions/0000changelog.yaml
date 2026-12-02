@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 42cbcd57-3e45-4a8b-8ba5-7181001bd256
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,extensions"
+      comment: "Enables UUID generation for PostgreSQL."
+      changes:
+        - sqlFile:
+            path: 001_enable_uuid_extension.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/00_extensions/001_enable_uuid_extension.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

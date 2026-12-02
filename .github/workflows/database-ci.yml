@@ -1,0 +1,71 @@
+name: Database CI
+
+on:
+  push:
+    branches: [hu-02-develop, develop, qa, main]
+  pull_request:
+    branches: [develop, qa, main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-database:
+    name: Validate database migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: my-cell-ci
+      POSTGRES_DB: mycell_ci
+      POSTGRES_USER: mycell_ci
+      POSTGRES_PORT: 55439
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configure temporary database
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait postgres
+
+      - name: Validate Liquibase changelogs
+        run: docker compose --profile tooling run --rm --build liquibase validate
+
+      - name: Apply, roll back and reapply migrations
+        run: docker compose --profile tooling run --rm liquibase update-testing-rollback
+
+      - name: Verify a second update applies nothing
+        shell: bash
+        run: |
+          count_changesets() {
+            docker compose exec -T postgres psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+              -v ON_ERROR_STOP=1 -Atc 'SELECT count(*) FROM public.databasechangelog'
+          }
+
+          before="$(count_changesets)"
+          docker compose --profile tooling run --rm liquibase update
+          after="$(count_changesets)"
+          test "$before" = "$after"
+
+      - name: Run PostgreSQL contract tests
+        shell: bash
+        run: |
+          for test_file in tests/{constraints,schema}/hu-db-*.sql; do
+            echo "Running $test_file"
+            docker compose exec -T postgres psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+              -v ON_ERROR_STOP=1 < "$test_file"
+          done
+
+      - name: Test concurrent manager registration
+        run: bash tests/concurrency/hu-db-007.sh
+
+      - name: Clean up temporary database
+        if: always()
+        run: docker compose down --volumes --remove-orphans

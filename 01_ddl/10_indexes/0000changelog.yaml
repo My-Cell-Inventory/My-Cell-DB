@@ -1,0 +1,61 @@
+databaseChangeLog:
+  - changeSet:
+      id: a73c6c87-e799-47b6-90c8-a95ab7c41ec5
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,identity"
+      changes:
+        - sqlFile:
+            path: 001_create_indexes_identity.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/001_create_indexes_identity.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: 14d50541-1862-4509-a319-9ac781525dec
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,indexes,hu-db-007"
+      changes:
+        - sqlFile:
+            path: 001_07_create_identity_manager_indexes.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/001_07_create_identity_manager_indexes.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: e5ba6807-0d93-4546-9c91-f48d0cb82acd
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,indexes,hu-db-009"
+      changes:
+        - sqlFile:
+            path: 002_create_indexes_stores.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/002_create_indexes_stores.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: 2ceaac34-0416-4a92-9da0-f0d3af943483
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-010"
+      changes:
+        - sqlFile:
+            path: 003_create_indexes_catalog.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/003_create_indexes_catalog.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

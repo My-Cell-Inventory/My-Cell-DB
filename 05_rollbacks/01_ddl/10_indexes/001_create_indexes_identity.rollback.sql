@@ -1,0 +1,1 @@
+DROP INDEX identity.user_roles_single_principal;

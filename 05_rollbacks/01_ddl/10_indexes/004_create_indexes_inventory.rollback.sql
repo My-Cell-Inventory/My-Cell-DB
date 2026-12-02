@@ -1,0 +1,2 @@
+DROP INDEX inventory.stock_receipts_active_document_key;
+DROP INDEX inventory.suppliers_normalized_name_key;

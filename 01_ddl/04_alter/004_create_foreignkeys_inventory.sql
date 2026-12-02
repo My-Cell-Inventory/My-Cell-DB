@@ -15,3 +15,9 @@ ALTER TABLE inventory.stock_movements -- movimiento de inventario
         REFERENCES inventory.stock_receipts (receipt_id, store_id),
     ADD CONSTRAINT stock_movements_receipt_line_fkey FOREIGN KEY (receipt_id, product_id)
         REFERENCES inventory.stock_receipt_lines (receipt_id, product_id);
+
+ALTER TABLE inventory.stock_receipts -- carga de mercancía
+    DROP CONSTRAINT stock_receipts_type_check,
+    ADD CONSTRAINT stock_receipts_type_check CHECK (
+        (receipt_type = 'manual' AND supplier_id IS NOT NULL) OR receipt_type = 'initial'
+    );

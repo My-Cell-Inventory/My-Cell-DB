@@ -15,21 +15,6 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
   - changeSet:
-      id: 14d50541-1862-4509-a319-9ac781525dec
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,indexes,hu-db-007"
-      changes:
-        - sqlFile:
-            path: 001_07_create_identity_manager_indexes.sql
-            relativeToChangelogFile: true
-            stripComments: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/10_indexes/001_07_create_identity_manager_indexes.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-  - changeSet:
       id: e5ba6807-0d93-4546-9c91-f48d0cb82acd
       author: mycell
       dbms: postgresql
@@ -72,20 +57,5 @@ databaseChangeLog:
       rollback:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/10_indexes/004_create_indexes_inventory.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-  - changeSet:
-      id: 3559e49b-6b1d-4c63-a4bd-22f84b11344e
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,inventory,hu-db-013"
-      changes:
-        - sqlFile:
-            path: 004_013_create_initial_stock_index.sql
-            relativeToChangelogFile: true
-            stripComments: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/10_indexes/004_013_create_initial_stock_index.rollback.sql
             relativeToChangelogFile: true
             stripComments: false

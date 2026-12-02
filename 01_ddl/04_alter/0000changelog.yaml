@@ -9,11 +9,13 @@ databaseChangeLog:
             path: 001_create_foreignkeys_identity.sql
             relativeToChangelogFile: true
             stripComments: false
+            splitStatements: false
       rollback:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/04_alter/001_create_foreignkeys_identity.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+            splitStatements: false
   - changeSet:
       id: e3b78bfc-dea9-4710-b668-ec3f86f6aa32
       author: mycell
@@ -45,23 +47,6 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
   - changeSet:
-      id: 0e62d11d-c826-49c5-9488-d6923dea8e11
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,alter,hu-db-007"
-      changes:
-        - sqlFile:
-            path: 001_07_add_identity_manager_slot.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/04_alter/001_07_add_identity_manager_slot.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-  - changeSet:
       id: bdfa2310-b552-4b17-8631-d041998632f0
       author: mycell
       dbms: postgresql
@@ -89,20 +74,5 @@ databaseChangeLog:
       rollback:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/04_alter/004_create_foreignkeys_inventory.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-  - changeSet:
-      id: 61bf81ed-c654-46c7-a712-78c33f02e777
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,inventory,hu-db-013"
-      changes:
-        - sqlFile:
-            path: 004_013_enable_initial_stock.sql
-            relativeToChangelogFile: true
-            stripComments: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/04_alter/004_013_enable_initial_stock.rollback.sql
             relativeToChangelogFile: true
             stripComments: false

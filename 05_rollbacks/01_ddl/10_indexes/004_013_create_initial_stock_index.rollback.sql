@@ -1,1 +1,0 @@
-DROP INDEX inventory.stock_receipts_one_active_initial_per_store;

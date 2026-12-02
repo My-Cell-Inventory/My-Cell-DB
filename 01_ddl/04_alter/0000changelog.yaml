@@ -91,3 +91,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/004_create_foreignkeys_inventory.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 61bf81ed-c654-46c7-a712-78c33f02e777
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-013"
+      changes:
+        - sqlFile:
+            path: 004_013_enable_initial_stock.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/004_013_enable_initial_stock.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

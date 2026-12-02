@@ -74,3 +74,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/10_indexes/004_create_indexes_inventory.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 3559e49b-6b1d-4c63-a4bd-22f84b11344e
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-013"
+      changes:
+        - sqlFile:
+            path: 004_013_create_initial_stock_index.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/004_013_create_initial_stock_index.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

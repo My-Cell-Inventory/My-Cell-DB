@@ -29,3 +29,16 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/05_views/004_create_views_inventory.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 4891cf96-ec80-4f80-af66-af525511014a
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-014"
+      changes:
+        - sqlFile:
+            path: 004_014_create_operating_inventory_view.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/004_014_create_operating_inventory_view.rollback.sql
+            relativeToChangelogFile: true

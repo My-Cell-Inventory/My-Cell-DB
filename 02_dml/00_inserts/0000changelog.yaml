@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 559cb13c-7eeb-4dbb-bd14-2642cc85c3b2
+      author: mycell
+      dbms: postgresql
+      labels: "dml,inserts,hu-db-002"
+      changes:
+        - sqlFile:
+            path: 001_seed_identity_catalogs.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/001_seed_identity_catalogs.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+  - changeSet:
+      id: cb57eaf2-751e-4c9c-a2a5-0272ac532ba1
+      author: mycell
+      dbms: postgresql
+      labels: "dml,inserts,hu-db-003"
+      changes:
+        - sqlFile:
+            path: 008_seed_audit_action_types.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/008_seed_audit_action_types.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

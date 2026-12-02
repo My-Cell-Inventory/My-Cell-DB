@@ -1,0 +1,1 @@
+DROP INDEX identity.users_one_active_manager_per_store;

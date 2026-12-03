@@ -56,3 +56,35 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/05_views/005_create_views_sales.rollback.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 5125c929-0536-4cd6-8754-dd79c6026d5d
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,sales,hu-db-022"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.sale_history AS
+              SELECT s.sale_number, s.store_id, s.sold_at,
+                     (s.sold_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                     s.payment_method_id, s.voided_at,
+                     CASE WHEN s.voided_at IS NULL THEN 'active' ELSE 'voided' END AS status,
+                     totals.sale_total
+              FROM sales.sales AS s
+              CROSS JOIN LATERAL (
+                  SELECT COALESCE(SUM(l.quantity * l.unit_price), 0) AS sale_total
+                  FROM sales.sale_lines AS l
+                  WHERE l.sale_number = s.sale_number AND l.deleted_at IS NULL
+              ) AS totals
+              WHERE s.deleted_at IS NULL;
+
+              CREATE VIEW sales.cash_closure_history AS
+              SELECT cash_closure_id, store_id, closure_date, expected_amount, counted_amount,
+                     difference, closed_by_user_id, closed_at
+              FROM sales.cash_closures
+              WHERE deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW sales.cash_closure_history;
+              DROP VIEW sales.sale_history;

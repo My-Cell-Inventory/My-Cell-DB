@@ -1,3 +1,5 @@
+ALTER TABLE identity.users DROP COLUMN manager_store_id RESTRICT;
+
 ALTER TABLE identity.verification_codes DROP CONSTRAINT verification_codes_user_id_fkey;
 
 ALTER TABLE identity.notice_acceptances

@@ -42,3 +42,16 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/05_views/003_create_views_catalog.rollback.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 6171d048-d4ff-47cc-a7cb-10aa3bc01932
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,sales,hu-db-019"
+      changes:
+        - sqlFile:
+            path: 005_create_views_sales.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/005_create_views_sales.rollback.sql
+            relativeToChangelogFile: true

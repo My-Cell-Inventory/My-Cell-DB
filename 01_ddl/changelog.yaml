@@ -21,5 +21,8 @@ databaseChangeLog:
       file: 09_triggers/0000changelog.yaml
       relativeToChangelogFile: true
   - include:
+      file: ../06_migrations/001_reconcile_audit_and_inventory.yaml
+      relativeToChangelogFile: true
+  - include:
       file: 10_indexes/0000changelog.yaml
       relativeToChangelogFile: true

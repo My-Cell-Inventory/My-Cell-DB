@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 98822dfc-64dc-43ab-908a-570e9a1a1e36
+      author: mycell
+      dbms: postgresql
+      labels: "hotfix-01"
+      changes:
+        - sqlFile:
+            path: 001_reconcile_audit_and_inventory.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+      rollback:
+        - sql:
+            comment: "The consolidated DDL rollbacks own these objects. Preserve their data here."
+            sql: SELECT 1

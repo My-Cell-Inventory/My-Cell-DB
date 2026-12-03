@@ -59,3 +59,19 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/10_indexes/004_create_indexes_inventory.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+
+  - changeSet:
+      id: 17ca4c56-a1e7-45a9-b8e6-513573b2556c
+      author: mycell
+      dbms: postgresql
+      labels: "audit,hu-db-016"
+      changes:
+        - sqlFile:
+            path: 008_create_indexes_audit.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/10_indexes/008_create_indexes_audit.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

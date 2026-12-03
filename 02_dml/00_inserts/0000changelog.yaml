@@ -31,3 +31,19 @@ databaseChangeLog:
             path: ../../05_rollbacks/02_dml/00_inserts/008_seed_audit_action_types.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+
+  - changeSet:
+      id: f129df5d-d0f0-41d0-8344-d83b6bb1a016
+      author: mycell
+      dbms: postgresql
+      labels: "audit,hu-db-016"
+      changes:
+        - sqlFile:
+            path: 008_seed_notification_types.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/008_seed_notification_types.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

@@ -76,3 +76,16 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/004_create_foreignkeys_inventory.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: ac01c172-b260-45fe-a393-1f03256f7095
+      author: mycell
+      dbms: postgresql
+      labels: "sales,hu-db-018"
+      changes:
+        - sqlFile:
+            path: 005_create_foreignkeys_sales.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/005_create_foreignkeys_sales.rollback.sql
+            relativeToChangelogFile: true

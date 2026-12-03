@@ -90,3 +90,49 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/04_alter/005_create_foreignkeys_sales.rollback.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 9c3d532a-a61b-461e-8326-0ab35fa3c9de
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,sales,hu-db-021"
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE sales.sales -- venta
+                  ADD CONSTRAINT sales_void_fields_check CHECK (
+                      (voided_at IS NULL AND voided_by_user_id IS NULL AND void_reason IS NULL)
+                      OR (voided_at IS NOT NULL AND voided_at >= sold_at
+                          AND voided_by_user_id IS NOT NULL AND void_reason IS NOT NULL
+                          AND void_reason ~ '[^[:space:]]')
+                  );
+
+              ALTER TABLE inventory.stock_movements -- movimiento de inventario
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'sale_void' AND quantity > 0 AND sale_number IS NOT NULL)
+                  );
+
+              CREATE UNIQUE INDEX stock_movements_sale_void_line_key
+                  ON inventory.stock_movements (sale_number, product_id)
+                  WHERE movement_type = 'sale_void';
+
+              CREATE UNIQUE INDEX cash_movements_sale_expense_key
+                  ON sales.cash_movements (sale_number)
+                  WHERE movement_type = 'expense' AND sale_number IS NOT NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP INDEX sales.cash_movements_sale_expense_key;
+              DROP INDEX inventory.stock_movements_sale_void_line_key;
+
+              ALTER TABLE inventory.stock_movements -- movimiento de inventario
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                  );
+
+              ALTER TABLE sales.sales -- venta
+                  DROP CONSTRAINT sales_void_fields_check;

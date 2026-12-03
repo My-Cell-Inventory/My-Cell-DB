@@ -1,3 +1,7 @@
+ALTER TABLE sales.cash_closures -- cierre de caja
+    DROP CONSTRAINT cash_closures_closed_by_user_id_fkey,
+    DROP CONSTRAINT cash_closures_store_id_fkey;
+
 ALTER TABLE inventory.stock_movements -- movimiento de inventario
     DROP CONSTRAINT stock_movements_sale_line_fkey, DROP CONSTRAINT stock_movements_sale_store_fkey,
     DROP CONSTRAINT stock_movements_enabled_source, DROP CONSTRAINT stock_movements_type_quantity_check,

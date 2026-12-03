@@ -18,6 +18,7 @@ databaseChangeLog:
             splitStatements: false
   - changeSet:
       id: e3b78bfc-dea9-4710-b668-ec3f86f6aa32
+      validCheckSum: '9:fd3b884589cc12d0251c81b8bc1fecc2'
       author: mycell
       dbms: postgresql
       labels: "ddl,foreignkeys,hu-db-003"

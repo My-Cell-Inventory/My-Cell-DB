@@ -1,0 +1,1 @@
+DROP INDEX audit.notification_recipients_unread_user_idx;

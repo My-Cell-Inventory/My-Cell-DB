@@ -151,3 +151,36 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/006_create_foreignkeys_after_sales.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: c18eeb4e-0fc2-4486-a3dc-0fcf8ac41bae
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-024"
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE inventory.stock_movements -- movimiento de inventario
+                  DROP CONSTRAINT stock_movements_enabled_source,
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  ADD CONSTRAINT stock_movements_enabled_source CHECK (
+                      receipt_id IS NOT NULL OR sale_number IS NOT NULL OR after_sales_id IS NOT NULL
+                  ),
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'sale_void' AND quantity > 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'exchange_return' AND quantity > 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'exchange_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
+                  );
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE inventory.stock_movements -- movimiento de inventario
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  DROP CONSTRAINT stock_movements_enabled_source,
+                  ADD CONSTRAINT stock_movements_enabled_source CHECK (receipt_id IS NOT NULL OR sale_number IS NOT NULL),
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'sale_void' AND quantity > 0 AND sale_number IS NOT NULL)
+                  );

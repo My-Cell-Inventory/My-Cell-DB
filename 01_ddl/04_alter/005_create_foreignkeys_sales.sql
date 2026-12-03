@@ -31,3 +31,7 @@ ALTER TABLE inventory.stock_movements -- movimiento de inventario
         REFERENCES sales.sales (sale_number, store_id),
     ADD CONSTRAINT stock_movements_sale_line_fkey FOREIGN KEY (sale_number, product_id)
         REFERENCES sales.sale_lines (sale_number, product_id);
+
+ALTER TABLE sales.cash_closures -- cierre de caja
+    ADD CONSTRAINT cash_closures_store_id_fkey FOREIGN KEY (store_id) REFERENCES stores.stores (store_id),
+    ADD CONSTRAINT cash_closures_closed_by_user_id_fkey FOREIGN KEY (closed_by_user_id) REFERENCES identity.users (user_id);

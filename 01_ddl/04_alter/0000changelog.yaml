@@ -9,13 +9,16 @@ databaseChangeLog:
             path: 001_create_foreignkeys_identity.sql
             relativeToChangelogFile: true
             stripComments: false
+            splitStatements: false
       rollback:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/04_alter/001_create_foreignkeys_identity.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+            splitStatements: false
   - changeSet:
       id: e3b78bfc-dea9-4710-b668-ec3f86f6aa32
+      validCheckSum: '9:fd3b884589cc12d0251c81b8bc1fecc2'
       author: mycell
       dbms: postgresql
       labels: "ddl,foreignkeys,hu-db-003"
@@ -45,23 +48,6 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
   - changeSet:
-      id: 0e62d11d-c826-49c5-9488-d6923dea8e11
-      author: mycell
-      dbms: postgresql
-      labels: "ddl,alter,hu-db-007"
-      changes:
-        - sqlFile:
-            path: 001_07_add_identity_manager_slot.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/01_ddl/04_alter/001_07_add_identity_manager_slot.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-  - changeSet:
       id: bdfa2310-b552-4b17-8631-d041998632f0
       author: mycell
       dbms: postgresql
@@ -76,3 +62,31 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/04_alter/003_create_foreignkeys_catalog.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 844d344d-d2a1-4581-be11-0d87ac8f40e0
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-012"
+      changes:
+        - sqlFile:
+            path: 004_create_foreignkeys_inventory.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/004_create_foreignkeys_inventory.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: ac01c172-b260-45fe-a393-1f03256f7095
+      author: mycell
+      dbms: postgresql
+      labels: "sales,hu-db-018"
+      changes:
+        - sqlFile:
+            path: 005_create_foreignkeys_sales.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/005_create_foreignkeys_sales.rollback.sql
+            relativeToChangelogFile: true

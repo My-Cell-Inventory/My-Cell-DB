@@ -14,3 +14,45 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/05_views/002_create_views_stores.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 6a271caa-da8d-4a1a-b151-b39c5f5d1107
+      validCheckSum: '9:1dca29bf172c55a9b7ee135a981393f7'
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-012"
+      changes:
+        - sqlFile:
+            path: 004_create_views_inventory.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/004_create_views_inventory.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: 28d3976c-4e48-4834-a11c-33a5de301701
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,catalog,hu-db-017"
+      changes:
+        - sqlFile:
+            path: 003_create_views_catalog.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/003_create_views_catalog.rollback.sql
+            relativeToChangelogFile: true
+  - changeSet:
+      id: 6171d048-d4ff-47cc-a7cb-10aa3bc01932
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,sales,hu-db-019"
+      changes:
+        - sqlFile:
+            path: 005_create_views_sales.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/05_views/005_create_views_sales.rollback.sql
+            relativeToChangelogFile: true

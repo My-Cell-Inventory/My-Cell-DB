@@ -17,6 +17,7 @@ databaseChangeLog:
             stripComments: false
   - changeSet:
       id: 280a7648-015a-430f-b57d-b39e8c7531ad
+      validCheckSum: '9:3b40c6b4d71f604bf20d3166c738aec1'
       author: mycell
       dbms: postgresql
       labels: "ddl,tables,hu-db-003"
@@ -60,3 +61,31 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/003_create_catalog_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: ca80e6b7-e688-4e8e-8eb7-72636c6f9121
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-012"
+      changes:
+        - sqlFile:
+            path: 004_create_inventory_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/004_create_inventory_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+  - changeSet:
+      id: 8e1b851a-b16c-4208-961a-9abef8caf0b1
+      author: mycell
+      dbms: postgresql
+      labels: "sales,hu-db-018"
+      changes:
+        - sqlFile:
+            path: 005_create_sales_tables.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/005_create_sales_tables.rollback.sql
+            relativeToChangelogFile: true

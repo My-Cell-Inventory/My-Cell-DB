@@ -89,3 +89,18 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/03_tables/005_create_sales_tables.rollback.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 552d824c-f367-4b35-98f6-e01c90546ed9
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,after-sales,hu-db-023"
+      changes:
+        - sqlFile:
+            path: 006_create_after_sales_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/006_create_after_sales_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

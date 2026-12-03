@@ -136,3 +136,18 @@ databaseChangeLog:
 
               ALTER TABLE sales.sales -- venta
                   DROP CONSTRAINT sales_void_fields_check;
+  - changeSet:
+      id: 2d05485d-e656-43c4-beb3-d4ed82a78240
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,after-sales,hu-db-023"
+      changes:
+        - sqlFile:
+            path: 006_create_foreignkeys_after_sales.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/04_alter/006_create_foreignkeys_after_sales.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

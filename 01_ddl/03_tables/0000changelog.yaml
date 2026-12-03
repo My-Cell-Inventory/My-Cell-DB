@@ -17,6 +17,7 @@ databaseChangeLog:
             stripComments: false
   - changeSet:
       id: 280a7648-015a-430f-b57d-b39e8c7531ad
+      validCheckSum: '9:3b40c6b4d71f604bf20d3166c738aec1'
       author: mycell
       dbms: postgresql
       labels: "ddl,tables,hu-db-003"

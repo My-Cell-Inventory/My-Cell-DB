@@ -117,3 +117,32 @@ databaseChangeLog:
             sql: |
               DROP VIEW after_sales.claim_history;
               DROP VIEW stock_control.damage_history;
+  - changeSet:
+      id: afa20275-0b43-4f1d-86a3-8a951ef61948
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,reports,hu-db-027"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.report_sale_lines AS
+              SELECT s.sale_number, s.store_id, s.sold_at,
+                     (s.sold_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                     l.product_id, l.quantity, l.unit_price, l.unit_cost,
+                     l.quantity * l.unit_price AS line_total
+              FROM sales.sales AS s
+              JOIN sales.sale_lines AS l USING (sale_number)
+              WHERE s.voided_at IS NULL AND s.deleted_at IS NULL AND l.deleted_at IS NULL;
+
+              CREATE VIEW inventory.stock_valuation_report AS
+              SELECT i.store_id, i.product_id, i.product_name, i.quantity_on_hand,
+                     i.average_cost, i.inventory_value, p.minimum_stock,
+                     i.quantity_on_hand < p.minimum_stock AS is_low_stock
+              FROM inventory.operating_inventory AS i
+              JOIN catalog.products AS p USING (product_id)
+              WHERE p.is_active AND p.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.stock_valuation_report;
+              DROP VIEW sales.report_sale_lines;

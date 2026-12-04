@@ -104,3 +104,18 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/03_tables/006_create_after_sales_tables.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 2226044d-fe90-4743-ad27-950660b77ffa
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,hu-db-026"
+      changes:
+        - sqlFile:
+            path: 007_create_stock_control_tables.sql
+            relativeToChangelogFile: true
+            stripComments: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/01_ddl/03_tables/007_create_stock_control_tables.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false

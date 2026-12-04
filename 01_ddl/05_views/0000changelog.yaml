@@ -88,3 +88,32 @@ databaseChangeLog:
             sql: |
               DROP VIEW sales.cash_closure_history;
               DROP VIEW sales.sale_history;
+  - changeSet:
+      id: afac4b05-1753-4459-9381-abba77e1eb54
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,hu-db-026"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW stock_control.damage_history AS
+              SELECT d.damage_id, d.store_id, d.product_id, d.seller_id, s.name AS seller_name,
+                     d.quantity, d.unit_cost, d.quantity * d.unit_cost AS loss_amount,
+                     d.damage_date, d.notes, d.recorded_by_user_id, d.recorded_at
+              FROM stock_control.damages AS d
+              JOIN stores.sellers AS s USING (seller_id, store_id)
+              WHERE d.deleted_at IS NULL;
+
+              CREATE VIEW after_sales.claim_history AS
+              SELECT c.after_sales_id, s.store_id, c.sale_number, c.claim_type, c.returned_product_id,
+                     c.delivered_product_id, c.quantity, c.returned_condition, c.delivered_unit_price,
+                     c.defect_description, c.recorded_by_user_id, c.recorded_at,
+                     (c.recorded_at AT TIME ZONE 'America/Bogota')::date AS claim_date
+              FROM after_sales.claims AS c
+              JOIN sales.sales AS s USING (sale_number)
+              WHERE c.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW after_sales.claim_history;
+              DROP VIEW stock_control.damage_history;

@@ -198,3 +198,23 @@ databaseChangeLog:
               DROP VIEW stock_control.daily_damage_by_seller;
               DROP VIEW sales.daily_product_sales;
               DROP VIEW sales.daily_profit_loss;
+  - changeSet:
+      id: 42361e96-6915-4273-84d6-d127dfdae204
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-029"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW inventory.product_kardex AS
+              SELECT movement_id, store_id, product_id, recorded_at, movement_type, quantity,
+                     receipt_id, sale_number, after_sales_id, damage_id, physical_inventory_id,
+                     SUM(quantity) OVER (
+                         PARTITION BY store_id, product_id ORDER BY recorded_at, movement_id
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                     ) AS running_quantity
+              FROM inventory.stock_movements;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.product_kardex;

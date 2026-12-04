@@ -146,3 +146,55 @@ databaseChangeLog:
             sql: |
               DROP VIEW inventory.stock_valuation_report;
               DROP VIEW sales.report_sale_lines;
+  - changeSet:
+      id: 6a3f470b-fba5-4dfa-ae3a-58327a2142d2
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,reports,hu-db-028"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.daily_profit_loss AS
+              SELECT store_id, product_id, business_date,
+                     SUM(revenue) AS revenue, SUM(gain) AS sales_gain,
+                     SUM(below_cost_loss) AS below_cost_loss, SUM(damage_loss) AS damage_loss,
+                     SUM(gain - below_cost_loss - damage_loss) AS net_result
+              FROM (
+                  SELECT store_id, product_id, business_date,
+                         SUM(line_total) AS revenue,
+                         SUM(quantity * GREATEST(unit_price - unit_cost, 0)) AS gain,
+                         SUM(quantity * GREATEST(unit_cost - unit_price, 0)) AS below_cost_loss,
+                         0::numeric AS damage_loss
+                  FROM sales.report_sale_lines
+                  GROUP BY store_id, product_id, business_date
+                  UNION ALL
+                  SELECT store_id, product_id, damage_date,
+                         0, 0, 0, SUM(loss_amount)
+                  FROM stock_control.damage_history
+                  GROUP BY store_id, product_id, damage_date
+              ) AS sources
+              GROUP BY store_id, product_id, business_date;
+
+              CREATE VIEW sales.daily_product_sales AS
+              SELECT store_id, product_id, business_date, SUM(quantity) AS units_sold
+              FROM sales.report_sale_lines
+              GROUP BY store_id, product_id, business_date;
+
+              CREATE VIEW stock_control.daily_damage_by_seller AS
+              SELECT store_id, product_id, seller_id, seller_name, damage_date,
+                     COUNT(*) AS incidents, SUM(quantity) AS units, SUM(loss_amount) AS loss_amount
+              FROM stock_control.damage_history
+              GROUP BY store_id, product_id, seller_id, seller_name, damage_date;
+
+              CREATE VIEW after_sales.daily_claim_incidents AS
+              SELECT store_id, returned_product_id AS product_id, claim_date, claim_type,
+                     COUNT(*) AS incidents, SUM(quantity) AS units
+              FROM after_sales.claim_history
+              GROUP BY store_id, returned_product_id, claim_date, claim_type;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW after_sales.daily_claim_incidents;
+              DROP VIEW stock_control.daily_damage_by_seller;
+              DROP VIEW sales.daily_product_sales;
+              DROP VIEW sales.daily_profit_loss;

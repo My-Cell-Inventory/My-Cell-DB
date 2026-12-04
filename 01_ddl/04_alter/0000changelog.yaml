@@ -304,3 +304,67 @@ databaseChangeLog:
                   DROP CONSTRAINT physical_inventories_closed_by_user_id_fkey,
                   DROP CONSTRAINT physical_inventories_created_by_user_id_fkey,
                   DROP CONSTRAINT physical_inventories_store_id_fkey;
+  - changeSet:
+      id: 3a867c03-8430-4db3-840a-98009711c412
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-030"
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE stock_control.physical_inventories -- inventario físico
+                  ADD CONSTRAINT physical_inventories_closure_check CHECK (
+                      (closed_at IS NULL AND closed_by_user_id IS NULL AND result_amount IS NULL AND result_direction IS NULL)
+                      OR (closed_at IS NOT NULL AND closed_at >= created_at AND closed_by_user_id IS NOT NULL
+                          AND result_amount IS NOT NULL AND result_direction IS NOT NULL
+                          AND ((result_amount = 0 AND result_direction = 'none')
+                               OR (result_amount > 0 AND result_direction IN ('charge', 'credit'))))
+                  );
+
+              ALTER TABLE audit.notifications -- notificación
+                  ADD COLUMN physical_inventory_due_on DATE,
+                  ADD CONSTRAINT notifications_inventory_due_store_check
+                      CHECK (physical_inventory_due_on IS NULL OR store_id IS NOT NULL),
+                  ADD CONSTRAINT notifications_inventory_due_store_key UNIQUE (store_id, physical_inventory_due_on);
+
+              ALTER TABLE inventory.stock_movements
+                  DROP CONSTRAINT stock_movements_enabled_source,
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  ADD CONSTRAINT stock_movements_enabled_source CHECK (
+                      receipt_id IS NOT NULL OR sale_number IS NOT NULL OR after_sales_id IS NOT NULL OR damage_id IS NOT NULL OR physical_inventory_id IS NOT NULL
+                  ),
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'sale_void' AND quantity > 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'exchange_return' AND quantity > 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'exchange_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'warranty_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'damage' AND quantity < 0 AND damage_id IS NOT NULL)
+                      OR (movement_type = 'physical_adjustment' AND quantity <> 0 AND physical_inventory_id IS NOT NULL)
+                  );
+              CREATE UNIQUE INDEX stock_movements_physical_adjustment_key
+              ON inventory.stock_movements (physical_inventory_id, product_id)
+              WHERE movement_type = 'physical_adjustment';
+      rollback:
+        - sql:
+            sql: |
+              DROP INDEX inventory.stock_movements_physical_adjustment_key;
+              ALTER TABLE inventory.stock_movements
+                  DROP CONSTRAINT stock_movements_enabled_source,
+                  DROP CONSTRAINT stock_movements_type_quantity_check,
+                  ADD CONSTRAINT stock_movements_enabled_source CHECK (
+                      receipt_id IS NOT NULL OR sale_number IS NOT NULL OR after_sales_id IS NOT NULL OR damage_id IS NOT NULL
+                  ),
+                  ADD CONSTRAINT stock_movements_type_quantity_check CHECK (
+                      (movement_type = 'receipt' AND quantity > 0 AND receipt_id IS NOT NULL)
+                      OR (movement_type = 'sale' AND quantity < 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'sale_void' AND quantity > 0 AND sale_number IS NOT NULL)
+                      OR (movement_type = 'exchange_return' AND quantity > 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'exchange_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'warranty_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
+                      OR (movement_type = 'damage' AND quantity < 0 AND damage_id IS NOT NULL)
+                  );
+
+              ALTER TABLE audit.notifications DROP COLUMN physical_inventory_due_on;
+              ALTER TABLE stock_control.physical_inventories DROP CONSTRAINT physical_inventories_closure_check;

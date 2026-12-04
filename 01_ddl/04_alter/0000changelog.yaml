@@ -269,3 +269,38 @@ databaseChangeLog:
                       OR (movement_type = 'exchange_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
                       OR (movement_type = 'warranty_delivery' AND quantity < 0 AND after_sales_id IS NOT NULL)
                   );
+  - changeSet:
+      id: f046ac57-19d6-40b3-a8f4-7ed68a18c721
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-029"
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE stock_control.physical_inventories -- inventario físico
+                  ADD FOREIGN KEY (store_id) REFERENCES stores.stores (store_id),
+                  ADD FOREIGN KEY (created_by_user_id) REFERENCES identity.users (user_id),
+                  ADD FOREIGN KEY (closed_by_user_id) REFERENCES identity.users (user_id);
+
+              ALTER TABLE stock_control.physical_inventory_lines -- línea del conteo físico
+                  ADD FOREIGN KEY (physical_inventory_id) REFERENCES stock_control.physical_inventories (physical_inventory_id),
+                  ADD FOREIGN KEY (product_id) REFERENCES catalog.products (product_id);
+
+              ALTER TABLE inventory.stock_movements -- movimiento de inventario
+                  ADD CONSTRAINT stock_movements_physical_store_fkey FOREIGN KEY (physical_inventory_id, store_id)
+                      REFERENCES stock_control.physical_inventories (physical_inventory_id, store_id),
+                  ADD CONSTRAINT stock_movements_physical_line_fkey FOREIGN KEY (physical_inventory_id, product_id)
+                      REFERENCES stock_control.physical_inventory_lines (physical_inventory_id, product_id);
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE inventory.stock_movements
+                  DROP CONSTRAINT stock_movements_physical_line_fkey,
+                  DROP CONSTRAINT stock_movements_physical_store_fkey;
+              ALTER TABLE stock_control.physical_inventory_lines
+                  DROP CONSTRAINT physical_inventory_lines_product_id_fkey,
+                  DROP CONSTRAINT physical_inventory_lines_physical_inventory_id_fkey;
+              ALTER TABLE stock_control.physical_inventories
+                  DROP CONSTRAINT physical_inventories_closed_by_user_id_fkey,
+                  DROP CONSTRAINT physical_inventories_created_by_user_id_fkey,
+                  DROP CONSTRAINT physical_inventories_store_id_fkey;

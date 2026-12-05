@@ -24,11 +24,11 @@ BEGIN
     INSERT INTO sales.sales (store_id, user_id, payment_method_id, sold_at)
     VALUES (store_a, actor, cash_id, TIMESTAMPTZ '2026-01-02 05:00:00+00') RETURNING sale_number INTO expected_sale;
     WITH other_sales AS (
-        INSERT INTO sales.sales (store_id, user_id, payment_method_id, sold_at, voided_at)
-        VALUES (store_a, actor, cash_id, '2026-01-02 04:59:59+00', NULL),
-               (store_a, actor, cash_id, '2026-01-03 05:00:00+00', NULL),
-               (store_b, actor, cash_id, '2026-01-02 05:00:00+00', NULL),
-               (store_a, actor, cash_id, '2026-01-02 12:00:00+00', '2026-01-02 13:00:00+00')
+        INSERT INTO sales.sales (store_id, user_id, payment_method_id, sold_at, voided_at, voided_by_user_id, void_reason)
+        VALUES (store_a, actor, cash_id, '2026-01-02 04:59:59+00', NULL, NULL, NULL),
+               (store_a, actor, cash_id, '2026-01-03 05:00:00+00', NULL, NULL, NULL),
+               (store_b, actor, cash_id, '2026-01-02 05:00:00+00', NULL, NULL, NULL),
+               (store_a, actor, cash_id, '2026-01-02 12:00:00+00', '2026-01-02 13:00:00+00', actor, 'Fixture void')
         RETURNING sale_number
     )
     INSERT INTO sales.sale_lines (sale_number, product_id, quantity, unit_price, unit_cost, warranty_expires_on)

@@ -75,3 +75,17 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/10_indexes/008_create_indexes_audit.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: db6fb95b-ee40-41d9-b3e9-2499fc5e19aa
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-029"
+      changes:
+        - sql:
+            sql: |
+              CREATE INDEX stock_movements_kardex_idx
+              ON inventory.stock_movements (store_id, product_id, recorded_at, movement_id);
+      rollback:
+        - sql:
+            sql: |
+              DROP INDEX inventory.stock_movements_kardex_idx;

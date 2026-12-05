@@ -337,3 +337,44 @@ databaseChangeLog:
               FULL JOIN shortages AS s USING (store_id, product_id, business_date);
 
               DROP VIEW stock_control.physical_inventory_differences;
+  - changeSet:
+      id: 4811b8df-9c53-4683-a1e0-34608c742685
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,audit,hu-db-031"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW audit.audit_log_history AS
+              SELECT l.audit_log_id, l.user_id, u.first_names, u.last_names,
+                     u.is_active AS actor_is_active, l.store_id, l.action_type_id,
+                     a.code AS action_code, l.detail, l.recorded_at
+              FROM audit.audit_log AS l
+              JOIN identity.users AS u USING (user_id)
+              JOIN audit.action_types AS a USING (action_type_id)
+              WHERE l.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW audit.audit_log_history;
+  - changeSet:
+      id: 05353a3a-a468-45f3-82d6-f2bc62411c71
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-033"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW inventory.stock_receipt_history AS
+              SELECT t.receipt_id, t.supplier_id, s.name AS supplier_name, t.store_id,
+                     t.document_number, t.document_date, t.registered_at, t.voided_at,
+                     r.voided_by_user_id, r.void_reason, t.receipt_total,
+                     CASE WHEN t.voided_at IS NULL THEN 'active' ELSE 'voided' END AS status
+              FROM inventory.stock_receipt_totals AS t
+              JOIN inventory.stock_receipts AS r USING (receipt_id)
+              LEFT JOIN inventory.suppliers AS s ON s.supplier_id = t.supplier_id
+              WHERE r.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.stock_receipt_history;

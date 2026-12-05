@@ -357,3 +357,24 @@ databaseChangeLog:
         - sql:
             sql: |
               DROP VIEW audit.audit_log_history;
+  - changeSet:
+      id: 05353a3a-a468-45f3-82d6-f2bc62411c71
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-033"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW inventory.stock_receipt_history AS
+              SELECT t.receipt_id, t.supplier_id, s.name AS supplier_name, t.store_id,
+                     t.document_number, t.document_date, t.registered_at, t.voided_at,
+                     r.voided_by_user_id, r.void_reason, t.receipt_total,
+                     CASE WHEN t.voided_at IS NULL THEN 'active' ELSE 'voided' END AS status
+              FROM inventory.stock_receipt_totals AS t
+              JOIN inventory.stock_receipts AS r USING (receipt_id)
+              LEFT JOIN inventory.suppliers AS s ON s.supplier_id = t.supplier_id
+              WHERE r.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.stock_receipt_history;

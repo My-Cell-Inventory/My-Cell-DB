@@ -54,6 +54,9 @@ jobs:
           after="$(count_changesets)"
           test "$before" = "$after"
 
+      - name: Verify migration failure and upgrade on an existing database
+        run: bash tests/migrations/hu-db-032.sh
+
       - name: Run PostgreSQL contract tests
         shell: bash
         run: |

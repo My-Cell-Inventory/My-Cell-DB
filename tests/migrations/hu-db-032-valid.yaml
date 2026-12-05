@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: hu-db-032-fixture-update
+      author: mycell-test
+      changes:
+        - sql:
+            sql: CREATE TABLE hu032_migration.probe (id INTEGER PRIMARY KEY);
+      rollback:
+        - sql:
+            sql: DROP TABLE hu032_migration.probe;

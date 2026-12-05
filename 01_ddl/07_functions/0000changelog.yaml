@@ -32,3 +32,36 @@ databaseChangeLog:
             path: ../../05_rollbacks/01_ddl/07_functions/003_create_functions_catalog.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
+  - changeSet:
+      id: 151fc85f-a4c8-4ccb-98bf-5b3a43824feb
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,reports,hu-db-028"
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION inventory.products_without_movement(
+                  p_store_id BIGINT, p_from TIMESTAMPTZ, p_until TIMESTAMPTZ
+              )
+              RETURNS TABLE (product_id BIGINT, product_name VARCHAR)
+              LANGUAGE sql STABLE
+              AS $function$
+                  SELECT p.product_id, p.name
+                  FROM catalog.products AS p
+                  WHERE p.is_active AND p.deleted_at IS NULL AND p_from < p_until
+                    AND EXISTS (
+                        SELECT FROM inventory.stock_movements AS m
+                        WHERE m.store_id = p_store_id AND m.product_id = p.product_id
+                          AND m.recorded_at < p_from AND m.deleted_at IS NULL
+                    )
+                    AND NOT EXISTS (
+                        SELECT FROM inventory.stock_movements AS m
+                        WHERE m.store_id = p_store_id AND m.product_id = p.product_id
+                          AND m.recorded_at >= p_from AND m.recorded_at < p_until AND m.deleted_at IS NULL
+                    );
+              $function$;
+      rollback:
+        - sql:
+            sql: |
+              DROP FUNCTION inventory.products_without_movement(BIGINT, TIMESTAMPTZ, TIMESTAMPTZ);

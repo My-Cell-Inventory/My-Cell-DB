@@ -32,7 +32,9 @@ BEGIN
 
     INSERT INTO sales.cash_closures (store_id, closure_date, expected_amount, counted_amount, closed_by_user_id)
     VALUES (local_id, DATE '2026-01-02', expected, 90, manager_id)
-    RETURNING cash_closure_id, difference INTO closure_id, mismatch;
+    RETURNING cash_closure_id INTO closure_id;
+    SELECT c.difference INTO STRICT mismatch FROM sales.cash_closure_history AS c
+    WHERE c.cash_closure_id = closure_id;
     IF mismatch IS DISTINCT FROM -10 THEN RAISE EXCEPTION 'Expected cash discrepancy of -10.'; END IF;
 
     INSERT INTO audit.notifications (notification_type_id, store_id, message)

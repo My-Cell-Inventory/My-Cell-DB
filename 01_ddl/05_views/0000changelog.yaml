@@ -218,3 +218,48 @@ databaseChangeLog:
         - sql:
             sql: |
               DROP VIEW inventory.product_kardex;
+  - changeSet:
+      id: b20340c6-836d-4654-9add-b45c590174c8
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-030"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW stock_control.physical_inventory_results AS
+              SELECT physical_inventory_id, store_id, count_date, result_amount, result_direction, notes, closed_at
+              FROM stock_control.physical_inventories
+              WHERE closed_at IS NOT NULL AND deleted_at IS NULL;
+
+              CREATE VIEW stock_control.physical_inventory_schedule AS
+              SELECT s.store_id, (
+                  GREATEST(s.semiannual_count_start_date, MAX(i.count_date)) + INTERVAL '6 months'
+              )::date AS due_on
+              FROM stores.stores AS s
+              LEFT JOIN stock_control.physical_inventories AS i
+                  ON i.store_id = s.store_id AND i.closed_at IS NOT NULL AND i.deleted_at IS NULL
+              WHERE s.semiannual_count_start_date IS NOT NULL AND s.is_active AND s.deleted_at IS NULL
+              GROUP BY s.store_id, s.semiannual_count_start_date;
+
+              CREATE VIEW sales.daily_profit_loss_with_shortages AS
+              WITH shortages AS (
+                  SELECT i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                         SUM(l.shortage_quantity * l.unit_cost) AS shortage_loss
+                  FROM stock_control.physical_inventories AS i
+                  JOIN stock_control.physical_inventory_lines AS l USING (physical_inventory_id)
+                  WHERE i.closed_at IS NOT NULL AND i.deleted_at IS NULL AND l.deleted_at IS NULL
+                    AND l.shortage_quantity > 0
+                  GROUP BY i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date
+              )
+              SELECT store_id, product_id, business_date, COALESCE(p.revenue, 0) AS revenue,
+                     COALESCE(p.sales_gain, 0) AS sales_gain, COALESCE(p.below_cost_loss, 0) AS below_cost_loss,
+                     COALESCE(p.damage_loss, 0) AS damage_loss, COALESCE(s.shortage_loss, 0) AS shortage_loss,
+                     COALESCE(p.net_result, 0) - COALESCE(s.shortage_loss, 0) AS net_result
+              FROM sales.daily_profit_loss AS p
+              FULL JOIN shortages AS s USING (store_id, product_id, business_date);
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW sales.daily_profit_loss_with_shortages;
+              DROP VIEW stock_control.physical_inventory_schedule;
+              DROP VIEW stock_control.physical_inventory_results;

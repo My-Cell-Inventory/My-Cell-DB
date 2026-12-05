@@ -79,10 +79,10 @@ BEGIN
         (physical_inventory_id, product_id, system_quantity, counted_quantity, unit_cost)
     VALUES (count_id, original, 10, 8, 100), (count_id, replacement, 10, 12, 100);
 
-    IF NOT EXISTS (SELECT FROM stock_control.physical_inventory_lines
+    IF NOT EXISTS (SELECT FROM stock_control.physical_inventory_differences
                    WHERE physical_inventory_id = count_id AND product_id = original
                      AND shortage_quantity = 2 AND surplus_quantity = 0)
-       OR NOT EXISTS (SELECT FROM stock_control.physical_inventory_lines
+       OR NOT EXISTS (SELECT FROM stock_control.physical_inventory_differences
                       WHERE physical_inventory_id = count_id AND product_id = replacement
                         AND shortage_quantity = 0 AND surplus_quantity = 2)
     THEN RAISE EXCEPTION 'Unexpected physical count differences.'; END IF;

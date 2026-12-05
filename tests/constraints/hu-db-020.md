@@ -1,6 +1,6 @@
 # HU-DB-020 · Retiros y cierre diario de caja
 
-La tabla sales.cash_closures tiene un cierre por local y fecha. PostgreSQL deriva difference como counted_amount menos expected_amount. Las referencias al local y al autor se declaran en el SQL 005 de claves foráneas de ventas.
+La tabla sales.cash_closures tiene un cierre por local y fecha. La vista sales.cash_closure_history calcula difference al consultar, como counted_amount menos expected_amount. Las referencias al local y al autor se declaran en el SQL 005 de claves foráneas de ventas.
 
 El retiro se registra como egreso positivo sin venta ni posventa y con un medio existente. El fixture usa efectivo. Se eligió un único cierre agregado por local y día y la prueba calcula el esperado sumando el neto de sus medios. La política de movimientos posteriores o concurrentes con el cierre queda para la integración. FastAPI coordinará la transacción de caja y la alerta.
 

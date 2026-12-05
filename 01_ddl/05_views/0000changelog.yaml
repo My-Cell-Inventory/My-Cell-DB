@@ -56,3 +56,284 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/01_ddl/05_views/005_create_views_sales.rollback.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 5125c929-0536-4cd6-8754-dd79c6026d5d
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,sales,hu-db-022"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.sale_history AS
+              SELECT s.sale_number, s.store_id, s.sold_at,
+                     (s.sold_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                     s.payment_method_id, s.voided_at,
+                     CASE WHEN s.voided_at IS NULL THEN 'active' ELSE 'voided' END AS status,
+                     totals.sale_total
+              FROM sales.sales AS s
+              CROSS JOIN LATERAL (
+                  SELECT COALESCE(SUM(l.quantity * l.unit_price), 0) AS sale_total
+                  FROM sales.sale_lines AS l
+                  WHERE l.sale_number = s.sale_number AND l.deleted_at IS NULL
+              ) AS totals
+              WHERE s.deleted_at IS NULL;
+
+              CREATE VIEW sales.cash_closure_history AS
+              SELECT cash_closure_id, store_id, closure_date, expected_amount, counted_amount,
+                     difference, closed_by_user_id, closed_at
+              FROM sales.cash_closures
+              WHERE deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW sales.cash_closure_history;
+              DROP VIEW sales.sale_history;
+  - changeSet:
+      id: afac4b05-1753-4459-9381-abba77e1eb54
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,hu-db-026"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW stock_control.damage_history AS
+              SELECT d.damage_id, d.store_id, d.product_id, d.seller_id, s.name AS seller_name,
+                     d.quantity, d.unit_cost, d.quantity * d.unit_cost AS loss_amount,
+                     d.damage_date, d.notes, d.recorded_by_user_id, d.recorded_at
+              FROM stock_control.damages AS d
+              JOIN stores.sellers AS s USING (seller_id, store_id)
+              WHERE d.deleted_at IS NULL;
+
+              CREATE VIEW after_sales.claim_history AS
+              SELECT c.after_sales_id, s.store_id, c.sale_number, c.claim_type, c.returned_product_id,
+                     c.delivered_product_id, c.quantity, c.returned_condition, c.delivered_unit_price,
+                     c.defect_description, c.recorded_by_user_id, c.recorded_at,
+                     (c.recorded_at AT TIME ZONE 'America/Bogota')::date AS claim_date
+              FROM after_sales.claims AS c
+              JOIN sales.sales AS s USING (sale_number)
+              WHERE c.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW after_sales.claim_history;
+              DROP VIEW stock_control.damage_history;
+  - changeSet:
+      id: afa20275-0b43-4f1d-86a3-8a951ef61948
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,reports,hu-db-027"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.report_sale_lines AS
+              SELECT s.sale_number, s.store_id, s.sold_at,
+                     (s.sold_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                     l.product_id, l.quantity, l.unit_price, l.unit_cost,
+                     l.quantity * l.unit_price AS line_total
+              FROM sales.sales AS s
+              JOIN sales.sale_lines AS l USING (sale_number)
+              WHERE s.voided_at IS NULL AND s.deleted_at IS NULL AND l.deleted_at IS NULL;
+
+              CREATE VIEW inventory.stock_valuation_report AS
+              SELECT i.store_id, i.product_id, i.product_name, i.quantity_on_hand,
+                     i.average_cost, i.inventory_value, p.minimum_stock,
+                     i.quantity_on_hand < p.minimum_stock AS is_low_stock
+              FROM inventory.operating_inventory AS i
+              JOIN catalog.products AS p USING (product_id)
+              WHERE p.is_active AND p.deleted_at IS NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.stock_valuation_report;
+              DROP VIEW sales.report_sale_lines;
+  - changeSet:
+      id: 6a3f470b-fba5-4dfa-ae3a-58327a2142d2
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,reports,hu-db-028"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW sales.daily_profit_loss AS
+              SELECT store_id, product_id, business_date,
+                     SUM(revenue) AS revenue, SUM(gain) AS sales_gain,
+                     SUM(below_cost_loss) AS below_cost_loss, SUM(damage_loss) AS damage_loss,
+                     SUM(gain - below_cost_loss - damage_loss) AS net_result
+              FROM (
+                  SELECT store_id, product_id, business_date,
+                         SUM(line_total) AS revenue,
+                         SUM(quantity * GREATEST(unit_price - unit_cost, 0)) AS gain,
+                         SUM(quantity * GREATEST(unit_cost - unit_price, 0)) AS below_cost_loss,
+                         0::numeric AS damage_loss
+                  FROM sales.report_sale_lines
+                  GROUP BY store_id, product_id, business_date
+                  UNION ALL
+                  SELECT store_id, product_id, damage_date,
+                         0, 0, 0, SUM(loss_amount)
+                  FROM stock_control.damage_history
+                  GROUP BY store_id, product_id, damage_date
+              ) AS sources
+              GROUP BY store_id, product_id, business_date;
+
+              CREATE VIEW sales.daily_product_sales AS
+              SELECT store_id, product_id, business_date, SUM(quantity) AS units_sold
+              FROM sales.report_sale_lines
+              GROUP BY store_id, product_id, business_date;
+
+              CREATE VIEW stock_control.daily_damage_by_seller AS
+              SELECT store_id, product_id, seller_id, seller_name, damage_date,
+                     COUNT(*) AS incidents, SUM(quantity) AS units, SUM(loss_amount) AS loss_amount
+              FROM stock_control.damage_history
+              GROUP BY store_id, product_id, seller_id, seller_name, damage_date;
+
+              CREATE VIEW after_sales.daily_claim_incidents AS
+              SELECT store_id, returned_product_id AS product_id, claim_date, claim_type,
+                     COUNT(*) AS incidents, SUM(quantity) AS units
+              FROM after_sales.claim_history
+              GROUP BY store_id, returned_product_id, claim_date, claim_type;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW after_sales.daily_claim_incidents;
+              DROP VIEW stock_control.daily_damage_by_seller;
+              DROP VIEW sales.daily_product_sales;
+              DROP VIEW sales.daily_profit_loss;
+  - changeSet:
+      id: 42361e96-6915-4273-84d6-d127dfdae204
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-029"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW inventory.product_kardex AS
+              SELECT movement_id, store_id, product_id, recorded_at, movement_type, quantity,
+                     receipt_id, sale_number, after_sales_id, damage_id, physical_inventory_id,
+                     SUM(quantity) OVER (
+                         PARTITION BY store_id, product_id ORDER BY recorded_at, movement_id
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                     ) AS running_quantity
+              FROM inventory.stock_movements;
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW inventory.product_kardex;
+  - changeSet:
+      id: b20340c6-836d-4654-9add-b45c590174c8
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,inventory,hu-db-030"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW stock_control.physical_inventory_results AS
+              SELECT physical_inventory_id, store_id, count_date, result_amount, result_direction, notes, closed_at
+              FROM stock_control.physical_inventories
+              WHERE closed_at IS NOT NULL AND deleted_at IS NULL;
+
+              CREATE VIEW stock_control.physical_inventory_schedule AS
+              SELECT s.store_id, (
+                  GREATEST(s.semiannual_count_start_date, MAX(i.count_date)) + INTERVAL '6 months'
+              )::date AS due_on
+              FROM stores.stores AS s
+              LEFT JOIN stock_control.physical_inventories AS i
+                  ON i.store_id = s.store_id AND i.closed_at IS NOT NULL AND i.deleted_at IS NULL
+              WHERE s.semiannual_count_start_date IS NOT NULL AND s.is_active AND s.deleted_at IS NULL
+              GROUP BY s.store_id, s.semiannual_count_start_date;
+
+              CREATE VIEW sales.daily_profit_loss_with_shortages AS
+              WITH shortages AS (
+                  SELECT i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                         SUM(l.shortage_quantity * l.unit_cost) AS shortage_loss
+                  FROM stock_control.physical_inventories AS i
+                  JOIN stock_control.physical_inventory_lines AS l USING (physical_inventory_id)
+                  WHERE i.closed_at IS NOT NULL AND i.deleted_at IS NULL AND l.deleted_at IS NULL
+                    AND l.shortage_quantity > 0
+                  GROUP BY i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date
+              )
+              SELECT store_id, product_id, business_date, COALESCE(p.revenue, 0) AS revenue,
+                     COALESCE(p.sales_gain, 0) AS sales_gain, COALESCE(p.below_cost_loss, 0) AS below_cost_loss,
+                     COALESCE(p.damage_loss, 0) AS damage_loss, COALESCE(s.shortage_loss, 0) AS shortage_loss,
+                     COALESCE(p.net_result, 0) - COALESCE(s.shortage_loss, 0) AS net_result
+              FROM sales.daily_profit_loss AS p
+              FULL JOIN shortages AS s USING (store_id, product_id, business_date);
+      rollback:
+        - sql:
+            sql: |
+              DROP VIEW sales.daily_profit_loss_with_shortages;
+              DROP VIEW stock_control.physical_inventory_schedule;
+              DROP VIEW stock_control.physical_inventory_results;
+  - changeSet:
+      id: de0ff960-a68e-419b-9608-711bc2962998
+      author: mycell
+      dbms: postgresql
+      labels: "ddl,hostfix,derived-values"
+      changes:
+        - sql:
+            sql: |
+              CREATE VIEW stock_control.physical_inventory_differences AS
+              SELECT physical_inventory_id, product_id, system_quantity, counted_quantity, unit_cost, deleted_at,
+                     GREATEST(system_quantity::bigint - counted_quantity, 0) AS shortage_quantity,
+                     GREATEST(counted_quantity::bigint - system_quantity, 0) AS surplus_quantity
+              FROM stock_control.physical_inventory_lines;
+
+              CREATE OR REPLACE VIEW sales.cash_closure_history AS
+              SELECT cash_closure_id, store_id, closure_date, expected_amount, counted_amount,
+                     (counted_amount - expected_amount)::numeric(13,2) AS difference, closed_by_user_id, closed_at
+              FROM sales.cash_closures
+              WHERE deleted_at IS NULL;
+
+              CREATE OR REPLACE VIEW sales.daily_profit_loss_with_shortages AS
+              WITH shortages AS (
+                  SELECT i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                         SUM(l.shortage_quantity * l.unit_cost) AS shortage_loss
+                  FROM stock_control.physical_inventories AS i
+                  JOIN stock_control.physical_inventory_differences AS l USING (physical_inventory_id)
+                  WHERE i.closed_at IS NOT NULL AND i.deleted_at IS NULL AND l.deleted_at IS NULL
+                    AND l.shortage_quantity > 0
+                  GROUP BY i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date
+              )
+              SELECT store_id, product_id, business_date, COALESCE(p.revenue, 0) AS revenue,
+                     COALESCE(p.sales_gain, 0) AS sales_gain, COALESCE(p.below_cost_loss, 0) AS below_cost_loss,
+                     COALESCE(p.damage_loss, 0) AS damage_loss, COALESCE(s.shortage_loss, 0) AS shortage_loss,
+                     COALESCE(p.net_result, 0) - COALESCE(s.shortage_loss, 0) AS net_result
+              FROM sales.daily_profit_loss AS p
+              FULL JOIN shortages AS s USING (store_id, product_id, business_date);
+
+              ALTER TABLE sales.cash_closures DROP COLUMN difference;
+              ALTER TABLE stock_control.physical_inventory_lines
+                  DROP COLUMN shortage_quantity,
+                  DROP COLUMN surplus_quantity;
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE sales.cash_closures
+                  ADD COLUMN difference NUMERIC(13,2) GENERATED ALWAYS AS (counted_amount - expected_amount) STORED;
+              ALTER TABLE stock_control.physical_inventory_lines
+                  ADD COLUMN shortage_quantity BIGINT GENERATED ALWAYS AS (GREATEST(system_quantity::bigint - counted_quantity, 0)) STORED,
+                  ADD COLUMN surplus_quantity BIGINT GENERATED ALWAYS AS (GREATEST(counted_quantity::bigint - system_quantity, 0)) STORED;
+
+              CREATE OR REPLACE VIEW sales.cash_closure_history AS
+              SELECT cash_closure_id, store_id, closure_date, expected_amount, counted_amount,
+                     difference, closed_by_user_id, closed_at
+              FROM sales.cash_closures
+              WHERE deleted_at IS NULL;
+
+              CREATE OR REPLACE VIEW sales.daily_profit_loss_with_shortages AS
+              WITH shortages AS (
+                  SELECT i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date AS business_date,
+                         SUM(l.shortage_quantity * l.unit_cost) AS shortage_loss
+                  FROM stock_control.physical_inventories AS i
+                  JOIN stock_control.physical_inventory_lines AS l USING (physical_inventory_id)
+                  WHERE i.closed_at IS NOT NULL AND i.deleted_at IS NULL AND l.deleted_at IS NULL
+                    AND l.shortage_quantity > 0
+                  GROUP BY i.store_id, l.product_id, (i.closed_at AT TIME ZONE 'America/Bogota')::date
+              )
+              SELECT store_id, product_id, business_date, COALESCE(p.revenue, 0) AS revenue,
+                     COALESCE(p.sales_gain, 0) AS sales_gain, COALESCE(p.below_cost_loss, 0) AS below_cost_loss,
+                     COALESCE(p.damage_loss, 0) AS damage_loss, COALESCE(s.shortage_loss, 0) AS shortage_loss,
+                     COALESCE(p.net_result, 0) - COALESCE(s.shortage_loss, 0) AS net_result
+              FROM sales.daily_profit_loss AS p
+              FULL JOIN shortages AS s USING (store_id, product_id, business_date);
+
+              DROP VIEW stock_control.physical_inventory_differences;

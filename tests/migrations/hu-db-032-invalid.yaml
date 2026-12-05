@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: hu-db-032-fixture-failure
+      author: mycell-test
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hu032_migration.failed_probe (id INTEGER PRIMARY KEY);
+              SELECT 1 / 0;
+      rollback:
+        - sql:
+            sql: DROP TABLE hu032_migration.failed_probe;

@@ -81,3 +81,11 @@ El workflow **Database CI** valida Liquibase en PostgreSQL 16, aplica y revierte
 ## Ramas
 
 Crea cada rama de trabajo desde `develop`. Integra las historias mediante PR hacia `develop` y promueve los cambios a `qa` y después a `main`.
+
+##  cd "C:\Users\USUARIO\Downloads\matematicas\main\OneDrive\Desktop\My Cell\My-Cell-DB"
+docker compose up -d
+
+
+--------------
+docker compose ps
+docker compose logs --tail=100 postgres

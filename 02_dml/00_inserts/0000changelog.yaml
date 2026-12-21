@@ -33,6 +33,24 @@ databaseChangeLog:
             stripComments: false
 
   - changeSet:
+      id: 910e2cde-351a-4c8f-a708-42a579c39923
+      author: mycell
+      dbms: postgresql
+      labels: "dml,inserts,principal"
+      changes:
+        - sqlFile:
+            path: 002_seed_principal.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/002_seed_principal.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+
+  - changeSet:
       id: f129df5d-d0f0-41d0-8344-d83b6bb1a016
       author: mycell
       dbms: postgresql
@@ -56,6 +74,42 @@ databaseChangeLog:
         - sqlFile:
             path: 005_seed_sales_payment_methods.sql
             relativeToChangelogFile: true
+
+  - changeSet:
+      id: 5d871c03-0955-4ef2-8f1f-3c8aa403e6f5
+      author: mycell
+      dbms: postgresql
+      labels: "audit,security"
+      changes:
+        - sqlFile:
+            path: 009_seed_access_denied_action.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+
+  - changeSet:
+      id: 754e3c60-e6f2-4d40-8c45-85b04bc0c930
+      author: mycell
+      dbms: postgresql
+      labels: "dml,inserts,principal-store"
+      changes:
+        - sqlFile:
+            path: 003_seed_principal_store.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/003_seed_principal_store.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/009_seed_access_denied_action.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
       rollback:
         - sqlFile:
             path: ../../05_rollbacks/02_dml/00_inserts/005_seed_sales_payment_methods.rollback.sql

@@ -81,3 +81,33 @@ El workflow **Database CI** valida Liquibase en PostgreSQL 16, aplica y revierte
 ## Ramas
 
 Crea cada rama de trabajo desde `develop`. Integra las historias mediante PR hacia `develop` y promueve los cambios a `qa` y después a `main`.
+
+## Comandos útiles
+
+### 1. Ir a la carpeta del proyecto
+
+```powershell
+cd "C:\Users\USUARIO\Downloads\matematicas\main\OneDrive\Desktop\My Cell\My-Cell-DB"
+```
+
+### 2. Arranque completo (iniciar, validar y migrar)
+
+```powershell
+docker compose -p my-cell-db up -d --wait postgres
+docker compose -p my-cell-db --profile tooling run --rm --build liquibase validate
+docker compose -p my-cell-db --profile tooling run --rm liquibase update
+```
+
+### 3. Solo validar y migrar (PostgreSQL ya está corriendo)
+
+```powershell
+docker compose -p my-cell-db --profile tooling run --rm liquibase validate
+docker compose -p my-cell-db --profile tooling run --rm liquibase update
+```
+
+### 4. Ver estado y logs
+
+```powershell
+docker compose -p my-cell-db ps
+docker compose -p my-cell-db logs --tail=100 postgres
+```

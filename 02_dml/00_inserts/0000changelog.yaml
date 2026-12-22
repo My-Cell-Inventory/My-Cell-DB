@@ -114,3 +114,21 @@ databaseChangeLog:
         - sqlFile:
             path: ../../05_rollbacks/02_dml/00_inserts/005_seed_sales_payment_methods.rollback.sql
             relativeToChangelogFile: true
+
+  - changeSet:
+      id: 19ad5b94-ff26-4fe1-a6a5-311e93662465
+      author: mycell
+      dbms: postgresql
+      labels: "audit,hu-be-04"
+      changes:
+        - sqlFile:
+            path: 010_seed_audit_action_catalog.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/010_seed_audit_action_catalog.rollback.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false

@@ -74,6 +74,10 @@ databaseChangeLog:
         - sqlFile:
             path: 005_seed_sales_payment_methods.sql
             relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/005_seed_sales_payment_methods.rollback.sql
+            relativeToChangelogFile: true
 
   - changeSet:
       id: 5d871c03-0955-4ef2-8f1f-3c8aa403e6f5
@@ -83,6 +87,12 @@ databaseChangeLog:
       changes:
         - sqlFile:
             path: 009_seed_access_denied_action.sql
+            relativeToChangelogFile: true
+            stripComments: false
+            splitStatements: false
+      rollback:
+        - sqlFile:
+            path: ../../05_rollbacks/02_dml/00_inserts/009_seed_access_denied_action.rollback.sql
             relativeToChangelogFile: true
             stripComments: false
             splitStatements: false
@@ -104,17 +114,6 @@ databaseChangeLog:
             relativeToChangelogFile: true
             stripComments: false
             splitStatements: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/02_dml/00_inserts/009_seed_access_denied_action.rollback.sql
-            relativeToChangelogFile: true
-            stripComments: false
-            splitStatements: false
-      rollback:
-        - sqlFile:
-            path: ../../05_rollbacks/02_dml/00_inserts/005_seed_sales_payment_methods.rollback.sql
-            relativeToChangelogFile: true
-
   - changeSet:
       id: 19ad5b94-ff26-4fe1-a6a5-311e93662465
       author: mycell
